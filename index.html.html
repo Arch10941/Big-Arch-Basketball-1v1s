@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COURTSIDE — NBA Hoops</title>
+<style>
+:root{--bg:#080f1b;--panel:#14243a;--edge:#2b4563;--muted:#9db2cc;--orange:#ff9b48;--blue:#55baff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#203c5b,#080f1b 65%);color:#f5f8ff;font:14px Arial,sans-serif;min-height:100vh}
+header{max-width:1450px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,#ffc276,#e66c2d);display:grid;place-items:center;font-size:25px}h1{font-size:22px;letter-spacing:3px;margin:0}.sub{font-size:10px;color:#91aac8;letter-spacing:2px;margin-top:4px}.pill{border:1px solid #345579;border-radius:25px;padding:8px 12px;color:#a9d9ff;background:#10243a;font-size:11px}
+main{max-width:1450px;margin:auto;padding:0 24px 24px;display:grid;grid-template-columns:300px 1fr;gap:16px}.panel{background:linear-gradient(155deg,#172b45,#0e192a);border:1px solid var(--edge);border-radius:16px;padding:16px;box-shadow:0 15px 45px #0005}h2{font-size:11px;letter-spacing:1.8px;color:#9bb4d4;margin:0 0 12px}label{display:block;color:#afc1d7;font-size:11px;margin:11px 0 5px}input,select{width:100%;border:1px solid #38516f;background:#091526;color:white;padding:10px;border-radius:8px;font:inherit}button{cursor:pointer;border:1px solid #49617e;background:#203854;color:#fff;padding:10px;border-radius:8px;font-weight:800}button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:linear-gradient(135deg,#ffb45e,#ef7937);color:#2a1708;border:0}.wide{width:100%;margin-top:7px}.line{height:1px;background:#293e5b;margin:15px 0}.small{font-size:10px;color:#8ca4c2;line-height:1.5}.modegrid{display:grid;gap:8px}.modebtn{text-align:left;padding:12px;background:#0d1c30;border:1px solid #2c4664}.modebtn b{display:block;font-size:12px;margin-bottom:4px}.modebtn span{font-size:10px;color:#9db2cc;font-weight:400}.modebtn.active{border-color:#ffab5d;background:#382a22}.row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.game{padding:13px;min-width:0}.top{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 12px}.scoreboard{display:flex;align-items:center;gap:12px}.team{display:flex;align-items:center;gap:7px;font-weight:900;font-size:11px;letter-spacing:1px}.dot{width:9px;height:9px;border-radius:50%}.score{font-size:28px;font-weight:950}.clock{text-align:right;font-size:20px;font-weight:900}.clock small{display:block;font-size:9px;color:#8da6c4;letter-spacing:1.5px;margin-top:2px}
+canvas{width:100%;display:block;aspect-ratio:16/9;border-radius:11px;border:1px solid #73583d;background:#c98f5b;touch-action:none}
+.hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.barbox{background:#0b192b;border:1px solid #263d59;border-radius:9px;padding:9px 11px}.barlabel{display:flex;justify-content:space-between;font-size:10px;color:#9eb4cf;margin-bottom:6px}.track{height:7px;background:#253650;border-radius:8px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#4bd58b,#b6eb78)}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tip{background:#0b192b;border:1px solid #263d59;border-radius:9px;padding:9px 11px;color:#9eb3cd;font-size:10px;line-height:1.6}.tip b{display:block;color:#e7f1ff;font-size:11px;margin-bottom:3px}kbd{background:#1c3049;border:1px solid #425a78;border-radius:4px;padding:2px 5px;color:white;font-weight:bold}
+.status{background:#091628;border:1px solid #2a4563;border-radius:8px;padding:10px;color:#b7cbe3;font-size:11px;margin-top:12px;min-height:38px}.overlay{position:fixed;inset:0;z-index:10;background:#050b16e8;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:18px}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;padding:25px;border:1px solid #49688c;border-radius:18px;background:linear-gradient(145deg,#1b3554,#101a2b);box-shadow:0 25px 90px #000b}.modal h2{font-size:24px;color:white;letter-spacing:0;margin:7px 0}.modal p{color:#9fb4cf;font-size:12px;line-height:1.5}.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hide{display:none!important}.tag{display:inline-block;background:#253b56;border-radius:20px;padding:5px 9px;color:#b8d8f5;font-size:10px;margin:3px}.progress{height:8px;background:#263b55;border-radius:8px;overflow:hidden}.progress div{height:100%;background:linear-gradient(90deg,#ff9d4c,#ffdb75);width:0%}
+footer{max-width:1450px;margin:auto;padding:0 24px 22px;color:#7087a5;font-size:10px}
+@media(max-width:900px){main{grid-template-columns:1fr}.help{grid-template-columns:1fr}header{padding:15px 18px}.hud{grid-template-columns:1fr 1fr}}
+
+/* COURTSIDE arcade refresh */
+body{background:radial-gradient(ellipse at 50% -10%,#344c83 0,#111a35 42%,#070b18 100%);font-family:Arial Black,Arial,sans-serif}
+.panel{background:linear-gradient(150deg,#1c2b50,#10182f);border:2px solid #52628a;box-shadow:0 8px 0 #080d1b,0 18px 45px #0008}
+.brand .logo{border-radius:50%;border:3px solid #fff3;box-shadow:0 0 22px #ff9b48}
+h1{font-weight:1000;text-shadow:3px 3px 0 #663d7e,5px 5px 0 #080b18;letter-spacing:4px}
+.modebtn{border:2px solid #40527b;box-shadow:0 4px 0 #080d1b;transition:.12s transform,.12s border-color}
+.modebtn:active{transform:translateY(3px);box-shadow:0 1px 0 #080d1b}
+.modebtn.active{border-color:#ffb35d;background:linear-gradient(120deg,#563c37,#2b2440)}
+input,select{background:#0b1024;border:2px solid #47577f}
+button{box-shadow:0 3px 0 #080d1b}
+.primary{background:linear-gradient(180deg,#ffd06a,#ff7b38);box-shadow:0 4px 0 #9d3f25}
+.game{position:relative;overflow:hidden}
+canvas{border:3px solid #f6c17d;box-shadow:0 0 0 3px #151b35,0 14px 35px #0008}
+.socialbox{background:#0a1227;border:1px solid #394b75;border-radius:10px;padding:10px;margin-top:9px}
+.socialbox h3{font-size:11px;letter-spacing:1.4px;color:#ffca83;margin:0 0 8px}
+.socialbox textarea{width:100%;min-height:55px;resize:vertical;background:#111b35;color:white;border:1px solid #40527b;border-radius:7px;padding:8px;font:12px Arial}
+.socialbox input{padding:8px;font-size:12px}
+.chatlog{height:125px;overflow:auto;background:#080f20;border:1px solid #283b62;border-radius:7px;padding:7px;font:11px Arial;color:#c9d9f2}
+.chatline{padding:3px 0;border-bottom:1px solid #ffffff10;overflow-wrap:anywhere}
+.chatline b{color:#ffc47b}
+.post{background:linear-gradient(140deg,#192847,#111a31);border:1px solid #3b4e76;border-radius:9px;padding:9px;margin:8px 0;font:12px Arial}
+.posthead{display:flex;justify-content:space-between;color:#91a9cd;font-size:10px;margin-bottom:6px}
+.postbody{line-height:1.4;color:#f0f4ff;overflow-wrap:anywhere}
+.postactions{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.postactions button{padding:5px 8px;font-size:10px}
+.postactions .voted{border-color:#ffc16f;color:#ffc16f}
+.commentlist{border-top:1px solid #ffffff18;margin-top:7px;padding-top:5px;color:#a9bdd8;font-size:10px}
+.gamebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.gamebar button{padding:8px 12px}
+.gamechat{position:absolute;right:22px;top:70px;width:min(280px,35%);background:#091226eF;border:2px solid #53648b;border-radius:12px;padding:9px;z-index:4;box-shadow:0 10px 35px #0009}
+.gamechat .chatlog{height:120px}
+.gamechat input{font-size:11px;padding:8px}
+.gamechat button{padding:8px;font-size:10px}
+body.inGame{overflow:hidden}
+body.inGame header,body.inGame footer,body.inGame aside{display:none!important}
+body.inGame main{display:block;max-width:none;padding:0;margin:0;height:100vh}
+body.inGame .game{position:fixed;inset:0;z-index:20;border:0;border-radius:0;padding:12px 20px 16px;background:radial-gradient(ellipse at center,#25365e,#0a1022 75%);display:flex;flex-direction:column}
+body.inGame .top{max-width:1400px;width:100%;margin:0 auto;padding:0 8px 9px}
+body.inGame canvas{width:min(100%,1600px);height:calc(100vh - 175px);max-height:calc(100vh - 175px);aspect-ratio:auto;object-fit:contain;margin:0 auto}
+body.inGame .hud,body.inGame .help{max-width:1400px;width:100%;margin:8px auto 0}
+body.inGame .help{grid-template-columns:1fr 1fr}
+body.inGame .gamechat{top:82px;right:max(24px,calc((100vw - 1400px)/2 + 25px))}
+body.inGame .gamebar{max-width:1400px;width:100%;margin:0 auto 7px}
+body.inGame .gamebar strong{font-size:12px;letter-spacing:2px;color:#ffcb7c}
+@media(max-width:700px){body.inGame .game{padding:8px}body.inGame canvas{height:calc(100vh - 220px)}body.inGame .gamechat{top:auto;bottom:105px;right:8px;width:220px}.gamechat .chatlog{height:75px}.socialbox{padding:8px}}
+
+
+.community-page{max-width:1250px;min-height:calc(100vh - 100px);margin:0 auto;padding:18px 24px 40px}
+.community-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;padding:20px;border:1px solid #53658e;border-radius:16px;background:linear-gradient(120deg,#273b67,#151d38);box-shadow:0 12px 35px #0006}
+.community-top h2{font-size:28px;letter-spacing:2px;color:#fff;margin:7px 0}.community-top p{color:#aebfdd;margin:0;font:13px Arial}
+.community-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.community-compose,.community-feed-wrap{background:linear-gradient(150deg,#1c2b50,#10182f);border:2px solid #52628a;border-radius:15px;padding:17px;box-shadow:0 8px 0 #080d1b,0 18px 45px #0005}
+.community-compose h3,.feed-heading h3{margin:0 0 12px;color:#ffca83;font-size:12px;letter-spacing:1.7px}
+.community-compose textarea{width:100%;min-height:125px;resize:vertical;background:#0b1024;color:white;border:2px solid #47577f;border-radius:8px;padding:11px;font:13px Arial}
+.community-note{font:10px Arial;color:#8198ba;line-height:1.5;margin-top:12px}
+.feed-heading{display:flex;align-items:center;justify-content:space-between}.feed-heading span{font:10px Arial;color:#91a9cd}
+#postFeed .post{padding:14px;margin:10px 0;background:linear-gradient(140deg,#1a2b4d,#101a31);border:1px solid #455a83;border-radius:12px}
+#postFeed .postbody{font-size:14px;line-height:1.55;white-space:pre-wrap}
+#postFeed .posthead{font-size:11px;margin-bottom:10px}#postFeed .posthead b{color:#ffd08a;font-size:12px}
+#postFeed .postactions{margin-top:12px}#postFeed .postactions button{padding:7px 11px}
+#postFeed .commentlist{font-size:11px;line-height:1.5}#postFeed .row input{min-width:0}
+body.communityOpen{overflow:auto}body.communityOpen main,body.communityOpen footer{display:none}
+@media(max-width:800px){.community-layout{grid-template-columns:1fr}.community-top{align-items:flex-start;flex-direction:column}.community-page{padding:12px}}
+
+
+.touch-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1000px;margin:10px auto 0;user-select:none;touch-action:none}
+.touch-group{display:flex;gap:8px;align-items:center}
+.touch-controls button{min-width:54px;min-height:50px;border-radius:14px;background:linear-gradient(180deg,#344d78,#172743);border:2px solid #7186b2;font-size:13px;touch-action:none}
+.touch-controls button.action{background:linear-gradient(180deg,#ffbd69,#dc6b32);color:#241508;border-color:#ffe0a6}
+.touch-controls button.pressed{transform:translateY(3px);filter:brightness(1.3)}
+.career-stage{display:inline-block;padding:5px 9px;border-radius:20px;background:#ffb45e;color:#261607;font-size:10px;font-weight:900;margin:4px 3px}
+.career-action{font-size:10px;padding:7px 9px;margin:5px 3px 0 0}
+@media(max-width:900px),(pointer:coarse){.touch-controls button{min-width:48px;min-height:48px}.help{display:none}}
+body.inGame .touch-controls{width:min(100%,1000px)}
+@media(max-width:700px){body.inGame .touch-controls{gap:4px;margin-top:5px}.touch-controls button{min-width:42px;min-height:42px;padding:5px;font-size:11px}.touch-group{gap:4px}body.inGame canvas{height:calc(100vh - 270px)}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">🏀</div><div><h1>COURTSIDE</h1><div class="sub">SIDE-VIEW NBA BASKETBALL</div></div></div><div style="display:flex;gap:9px;align-items:center"><button id="communityNav">COMMUNITY</button><div class="pill">● ARCADE HOOPS</div></div></header>
+<main>
+<aside class="panel">
+<h2>GAME MODES</h2>
+<div class="modegrid">
+<button class="modebtn active" data-mode="blacktop"><b>🏆 BLACKTOP</b><span>Streetball 1v1 against the CPU or a friend on one court.</span></button>
+<button class="modebtn" data-mode="practice"><b>🎯 PRACTICE GYM</b><span>Play solo, shoot around and work on your handles.</span></button>
+<button class="modebtn" data-mode="career"><b>⭐ MY CAREER</b><span>Create a player, earn skill points and build your career.</span></button>
+<button class="modebtn" data-mode="nba"><b>🏟 NBA QUICK GAME</b><span>Pick an NBA team and star player for a matchup.</span></button>
+</div>
+<div class="line"></div><h2>PLAYER / TEAM SELECT</h2>
+<label for="playerSelect">Your player</label><select id="playerSelect"></select>
+<label for="teamSelect">Your team / uniform</label><select id="teamSelect"></select>
+<div class="row"><div><label for="oppSelect">Opponent</label><select id="oppSelect"></select></div><div><label for="difficulty">Difficulty</label><select id="difficulty"><option>Rookie</option><option selected>Pro</option><option>All-Star</option></select></div></div>
+<button class="primary wide" id="startBtn">START BLACKTOP</button>
+<div class="status" id="status">Choose a mode, then start a game.</div>
+<div class="line"></div><h2>CAREER CARD</h2>
+<div id="careerCard" class="small">No career started yet. Choose MY CAREER to create your player.</div>
+<div class="line"></div><h2>CONTROLS</h2>
+<div class="small"><b>Move:</b> A / D or ← / → &nbsp; <b>Jump:</b> W / ↑<br><b>Shoot:</b> press SPACE to shoot (hold briefly to charge)<br><b>Drive / dunk:</b> Shift + move toward hoop<br><b>Crossover:</b> Q &nbsp; <b>Steal / block:</b> F<br><b>Switch direction:</b> A / D</div>
+</aside>
+<section class="panel game">
+<div class="gamebar"><strong>🏀 COURTSIDE • LIVE GAME</strong><span style="color:#c6d5f0;font:11px Arial">MOVE: A/D or ←/→ · SHOOT: SPACE · JUMP: W · SPRINT: SHIFT</span><div><button id="toggleGameChat">CHAT</button> <button id="leaveGame">← MAIN MENU</button></div></div>
+<div class="gamechat hide" id="gameChat">
+<h2>IN-GAME CHAT</h2><div class="chatlog" id="gameChatLog"><div class="chatline"><b>COURTSIDE:</b> Good luck. Have fun!</div></div>
+<div class="row"><input id="gameChatInput" placeholder="Message..." maxlength="140"><button id="gameChatSend">SEND</button></div>
+</div>
+<div class="top"><div class="scoreboard"><div class="team"><i class="dot" style="background:#ff626e"></i><span id="leftName">YOU</span><span class="score" id="leftScore">0</span></div><span style="color:#68809f">:</span><div class="team"><i class="dot" style="background:#51b7ff"></i><span id="rightName">CPU</span><span class="score" id="rightScore">0</span></div></div><div class="clock"><span id="clock">12</span><small id="gameState">BLACKTOP • FIRST TO 11</small></div></div>
+<canvas id="court" width="1200" height="675" tabindex="0" aria-label="Basketball game court"></canvas>
+<div class="touch-controls" id="touchControls" aria-label="Game controls">
+<div class="touch-group"><button data-hold="a">◀</button><button data-hold="d">▶</button><button data-tap="q">CROSS</button></div>
+<div class="touch-group"><button data-hold="w">JUMP</button><button class="action" data-hold="space">SHOOT</button><button data-hold="shift">RUN</button><button data-hold="f">STEAL</button></div>
+</div>
+<div class="small" style="text-align:center;margin-top:7px">If keys do not respond, click the court once, then use A/D or the ◀ ▶ buttons.</div>\n<div class="hud"><div class="barbox"><div class="barlabel"><b>STAMINA</b><span id="staminaText">100%</span></div><div class="track"><div class="fill" id="stamina"></div></div></div><div class="barbox"><div class="barlabel"><b>SHOT METER</b><span id="shotText">READY</span></div><div class="track"><div class="fill" id="shotMeter" style="width:0%;background:linear-gradient(90deg,#ff9a4a,#ffdf75)"></div></div></div><div class="barbox"><div class="barlabel"><b>CAREER XP</b><span id="xpText">0 XP</span></div><div class="track"><div class="fill" id="xpBar"></div></div></div></div>
+<div class="help"><div class="tip"><b>PLAY THE GAME</b><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> move · <kbd>W</kbd>/<kbd>↑</kbd> jump · <kbd>Shift</kbd> sprint</div><div class="tip"><b>GET BUCKETS</b><kbd>SPACE</kbd> shoot (hold to charge) · <kbd>F</kbd> steal or contest · drive close for a layup</div></div>
+</section>
+</main>
+<section id="communityPage" class="community-page hide">
+ <div class="community-top"><div><div class="sub">COURTSIDE SOCIAL</div><h2>🏀 COMMUNITY</h2><p>Share highlights, talk hoops, and see what everyone is posting.</p></div><button id="communityBack">← BACK TO GAME</button></div>
+ <div class="community-layout"><div class="community-compose"><h3>CREATE A POST</h3><label for="postAuthor">Username</label><input id="postAuthor" maxlength="20" placeholder="Your username" value="Hooper">
+ <label for="postDraft">What's happening?</label><textarea id="postDraft" placeholder="Share a highlight, hot take, or challenge..." maxlength="500"></textarea><button class="primary wide" id="publishPost">PUBLISH POST</button>
+ <div class="community-note">Posts and votes are saved in this browser on this device.</div></div>
+ <div class="community-feed-wrap"><div class="feed-heading"><h3>THE FEED</h3><span id="postCount">0 POSTS</span></div><div id="postFeed"><div class="small">No posts yet — be the first to post.</div></div></div></div>
+</section>
+<footer>Fan-made arcade prototype. NBA team and player names are used for a roster-style game experience; no official NBA 2K graphics or licensed player likenesses.</footer>
+<div class="overlay" id="welcome"><div class="modal"><div class="sub">COURTSIDE • SIDE-VIEW BASKETBALL</div><h2>Welcome to the court.</h2><p>This version has a side-view court, solo practice, a streetball mode, NBA player/team selections and a career progression mode.</p><div class="modalgrid"><button class="primary" id="quickStart">PLAY BLACKTOP</button><button id="goPractice">GO TO PRACTICE</button></div><p>Use A/D or arrow keys to move, W/↑ to jump, and press SPACE to shoot; hold briefly for a stronger shot. This is an original 2D arcade game, not a full NBA 2K simulation.</p></div></div>
+<div class="overlay hide" id="careerSetup"><div class="modal"><div class="sub">MY CAREER • PLAYER CREATOR</div><h2>Create your player</h2><p>Start as a freshman, earn a starting spot, get recruited, choose a college, and work toward the NBA. Your progress saves on this device.</p><label>Player name</label><input id="careerName" maxlength="16" placeholder="Rookie">
+<div class="modalgrid"><div><label>Position</label><select id="position"><option>Point Guard</option><option>Shooting Guard</option><option>Small Forward</option><option>Power Forward</option><option>Center</option></select></div><div><label>Starting high school</label><select id="careerTeam"></select></div></div>
+<label>College you want to get recruited by</label><select id="collegeChoice"><option>Duke</option><option>Kentucky</option><option>UConn</option><option>Kansas</option><option>North Carolina</option><option>Gonzaga</option><option>UCLA</option><option>Michigan State</option><option>Marquette</option><option>Wisconsin</option></select>
+<button class="primary wide" id="createCareer">CREATE CAREER</button><button class="wide" id="cancelCareer">CANCEL</button></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('court'),c=cv.getContext('2d'),W=1200,H=675,FLOOR=525,HOOP={x:1035,y:300};
+const teams=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
+const players=[
+['LeBron James','Los Angeles Lakers'],['Luka Dončić','Los Angeles Lakers'],['Stephen Curry','Golden State Warriors'],['Jimmy Butler','Golden State Warriors'],['Jayson Tatum','Boston Celtics'],['Jaylen Brown','Boston Celtics'],['Giannis Antetokounmpo','Milwaukee Bucks'],['Damian Lillard','Milwaukee Bucks'],['Nikola Jokić','Denver Nuggets'],['Shai Gilgeous-Alexander','Oklahoma City Thunder'],['Kevin Durant','Houston Rockets'],['Devin Booker','Phoenix Suns'],['Anthony Edwards','Minnesota Timberwolves'],['Victor Wembanyama','San Antonio Spurs'],['Donovan Mitchell','Cleveland Cavaliers'],['Jalen Brunson','New York Knicks'],['Joel Embiid','Philadelphia 76ers'],['Tyrese Haliburton','Indiana Pacers'],['Ja Morant','Memphis Grizzlies'],['Paolo Banchero','Orlando Magic'],['Cade Cunningham','Detroit Pistons'],['Trae Young','Atlanta Hawks'],['LaMelo Ball','Charlotte Hornets'],['Scottie Barnes','Toronto Raptors'],['Zion Williamson','New Orleans Pelicans'],['Kawhi Leonard','LA Clippers'],['Kyrie Irving','Dallas Mavericks'],['De’Aaron Fox','San Antonio Spurs'],['Bam Adebayo','Miami Heat'],['Mikal Bridges','New York Knicks']
+];
+const palette=['#e34d58','#2f9bd9','#e8bd43','#58a978','#865bd0','#df7c3f','#dedede','#252b3a'];
+const CAREER_STORE='courtside-career-save-v2';
+ let savedCareer=null;try{savedCareer=JSON.parse(localStorage.getItem(CAREER_STORE)||'null')}catch(e){}
+ let mode='blacktop',running=false,last=0,scoreL=0,scoreR=0,clock=12,keys={},charge=0,wasJ=false,career=savedCareer,player=null,opponent=null,ball={x:340,y:FLOOR-24,vx:0,vy:0,owner:'p',flight:false},notice='CHECK BALL',practiceShots=0,madeShots=0,gameOver=false;
+function fillSelect(el,arr,first){el.innerHTML='';arr.forEach((v,i)=>{let o=document.createElement('option');o.value=typeof v==='string'?v:v[0];o.textContent=typeof v==='string'?v:v[0]+(v[1]?' — '+v[1]:'');el.appendChild(o)});if(first)el.value=first}
+fillSelect($('playerSelect'),players,'Stephen Curry');fillSelect($('oppSelect'),players,'LeBron James');fillSelect($('teamSelect'),teams,'Golden State Warriors');const highSchools=['Central High School','Westview High School','Riverside High School','Northside High School','East Valley High School','Lakewood High School','Summit High School','Lincoln High School'];
+ fillSelect($('careerTeam'),highSchools,'Central High School');
+function status(s){$('status').textContent=s}
+function teamColor(name){let i=teams.indexOf(name);return palette[(i<0?0:i)%palette.length]}
+function makePlayer(id,name,team,x,dir,control=true){return{id,name,team,x,y:FLOOR,vx:0,vy:0,dir,control,stamina:100,shooting:false,jump:0,hasBall:false,stealCd:0,face:0,overall:78}}
+function initGame(){
+ document.body.classList.add('inGame');$('gameChat').classList.add('hide');
+ const pName=mode==='career'&&career?career.name:$('playerSelect').value;
+ const pTeam=mode==='career'&&career?career.team:$('teamSelect').value;
+ const oppName=$('oppSelect').value,oppTeam=players.find(x=>x[0]===oppName)?.[1]||'Boston Celtics';
+ player=makePlayer('p',pName,pTeam,mode==='practice'?340:340,1,true);
+ opponent=makePlayer('cpu',mode==='practice'?'Training dummy':oppName,oppTeam,mode==='practice'?920:850,-1,false);
+ player.overall=career?career.overall:players.find(x=>x[0]===pName)?86:78;
+ opponent.overall=players.find(x=>x[0]===oppName)?86:80;
+ player.hasBall=true;ball={x:player.x+24,y:FLOOR-24,vx:0,vy:0,owner:'p',flight:false};
+ scoreL=scoreR=0;clock=mode==='practice'?0:12;gameOver=false;running=true;notice=mode==='practice'?'SHOOT AROUND':'CHECK BALL';
+ $('leftName').textContent=pName.toUpperCase().slice(0,12);$('rightName').textContent=mode==='practice'?'GYM':oppName.toUpperCase().slice(0,12);
+ $('gameState').textContent=mode==='practice'?'PRACTICE • NO CLOCK':mode==='career'?(career.stage.toUpperCase()+' • CAREER GAME'):'BLACKTOP • FIRST TO 11';
+ $('leftScore').textContent='0';$('rightScore').textContent='0';$('clock').textContent=mode==='practice'?'∞':'12';
+ status(mode==='practice'?'Practice started. Take as many shots as you want.':'Game started — get buckets!');
+ draw();last=performance.now();requestAnimationFrame(loop);
+}
+function setMode(m){mode=m;document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('startBtn').textContent=m==='practice'?'ENTER PRACTICE':m==='career'?'PLAY CAREER GAME':m==='nba'?'START NBA GAME':'START BLACKTOP';if(m==='career'&&!career)$('careerSetup').classList.remove('hide');else status(m.toUpperCase()+' selected.')}
+document.querySelectorAll('.modebtn').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('startBtn').onclick=()=>{if(mode==='career'&&!career){$('careerSetup').classList.remove('hide');return}initGame()};
+$('quickStart').onclick=()=>{$('welcome').classList.add('hide');setMode('blacktop');initGame()};
+$('goPractice').onclick=()=>{$('welcome').classList.add('hide');setMode('practice');initGame()};
+$('createCareer').onclick=()=>{let name=$('careerName').value.trim()||'Rookie';career={name,position:$('position').value,team:$('careerTeam').value,collegeChoice:$('collegeChoice').value,stage:'High School',overall:65,xp:0,level:1,skill:0,games:0,totalGames:0,points:0,wins:0,awards:0,stageGamesRequired:3,stats:{}};saveCareer();$('careerSetup').classList.add('hide');mode='career';document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.mode==='career'));$('playerSelect').value='Stephen Curry';updateCareer();initGame()};
+$('cancelCareer').onclick=()=>{$('careerSetup').classList.add('hide');setMode('blacktop')};
+function saveCareer(){if(!career)return;try{localStorage.setItem(CAREER_STORE,JSON.stringify(career))}catch(e){}}
+ function updateCareer(){
+  if(!career){$('careerCard').textContent='No career started yet. Choose MY CAREER to create your player.';$('xpText').textContent='0 XP';$('xpBar').style.width='0%';return}
+  const stage=career.stage||'High School',next=stage==='High School'?'College':stage==='College'?'NBA':null;
+  const eligible=career.games>=(career.stageGamesRequired||3);
+  $('careerCard').innerHTML='<b>'+safeText(career.name)+'</b> • '+safeText(career.position)+'<br><span class="career-stage">'+stage.toUpperCase()+'</span><br>'+safeText(career.team)+'<br><span class="tag">OVR '+career.overall+'</span><span class="tag">LEVEL '+career.level+'</span><span class="tag">'+career.skill+' SKILL PTS</span><br>'+(career.totalGames??career.games)+' career games • '+career.points+' career points<br>'+(career.wins||0)+' wins • '+(career.awards||0)+' awards'+(next&&eligible?'<br><button class="career-action primary" id="advanceCareer">VIEW '+(stage==='High School'?'COLLEGE OFFERS':'NBA DRAFT')+'</button>':'')+(stage==='NBA'?'<br><span class="small">NBA career: chase championships and awards.</span>':'');
+  $('xpText').textContent=career.xp+' XP';$('xpBar').style.width=(career.xp%100)+'%';
+  const advance=$('advanceCareer');if(advance)advance.onclick=()=>advanceCareer();
+ }
+ function awardCareer(points){
+  if(mode!=='career'||!career)return;
+  career.points+=points;career.xp+=35+points*3;career.games++;
+  if(scoreL>scoreR){career.wins=(career.wins||0)+1;career.awards=(career.awards||0)+1}
+  if(career.xp>=100){career.xp-=100;career.level++;career.skill++;career.overall=Math.min(99,career.overall+1);status('LEVEL UP! +1 OVR and +1 skill point.')}
+  saveCareer();updateCareer();
+ }
+ function advanceCareer(){
+  if(!career)return;
+  if(career.stage==='High School'){
+   career.stage='College';career.collegeChoice=career.collegeChoice||'Duke';career.team=career.collegeChoice;career.games=0;career.stageGamesRequired=3;
+   status('Recruiting win! You committed to '+career.team+'. College season unlocked.');
+  }else if(career.stage==='College'){
+   career.stage='NBA';career.team='NBA Rookie';career.games=0;career.stageGamesRequired=3;
+   career.draftPick=career.overall>=85?'Lottery pick':'Second-round pick';
+   status('You declared for the draft and were selected as a '+career.draftPick+'!');
+  }
+  saveCareer();updateCareer();$('gameState').textContent=career.stage.toUpperCase()+' CAREER';
+ }
+ function court(){
+ c.clearRect(0,0,W,H);
+ // Deep arena, illuminated crowd tiers and giant overhead scoreboards.
+ let bg=c.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#101a3b');bg.addColorStop(.58,'#27365a');bg.addColorStop(1,'#8c5638');
+ c.fillStyle=bg;c.fillRect(0,0,W,H);
+ c.fillStyle='#080e20';c.fillRect(0,0,W,205);
+ for(let row=0;row<5;row++){
+  const yy=68+row*27;
+  for(let x=12;x<W;x+=25){
+   const seed=(x*7+row*19)%11;
+   c.fillStyle=['#ffb45c','#7bc8ff','#f26d86','#b9c9ed','#e7e9f4'][seed%5];
+   c.globalAlpha=.34+(seed%4)*.1;
+   c.beginPath();c.arc(x+((row%2)*12),yy,3+(seed%2),0,Math.PI*2);c.fill();
+  }
+ }
+ c.globalAlpha=1;
+ // Arena roof beams and lights.
+ c.strokeStyle='#60739d';c.lineWidth=8;
+ for(let x=40;x<W;x+=220){c.beginPath();c.moveTo(x,0);c.lineTo(x+75,70);c.stroke()}
+ for(const lx of [150,420,760,1050]){
+  const glow=c.createRadialGradient(lx,32,2,lx,32,180);
+  glow.addColorStop(0,'#fff5cf55');glow.addColorStop(1,'#fff5cf00');
+  c.fillStyle=glow;c.fillRect(lx-180,25,360,400);
+  c.fillStyle='#fff3cf';c.fillRect(lx-20,20,40,8);
+ }
+ // Digital arena ribbon.
+ c.fillStyle='#101a33';c.fillRect(0,190,W,28);
+ c.fillStyle='#ffc36e';c.font='900 15px Arial Black,Arial';c.textAlign='center';
+ c.fillText(mode==='career'&&career?('COURTSIDE  •  '+(career.stage||'HIGH SCHOOL').toUpperCase()+' BASKETBALL  •  COURTSIDE'):'COURTSIDE  •  ALL NIGHT HOOPS  •  COURTSIDE',W/2,210);
+ // Hardwood floor with warm planks and glossy light.
+ let wood=c.createLinearGradient(0,220,0,H);
+ wood.addColorStop(0,'#e5ad70');wood.addColorStop(.55,'#c88950');wood.addColorStop(1,'#9c603c');
+ c.fillStyle=wood;c.fillRect(0,218,W,H-218);
+ for(let y=230;y<H;y+=43){
+  c.strokeStyle='rgba(91,48,26,.20)';c.lineWidth=2;
+  c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();
+ }
+ for(let x=0;x<W;x+=100){
+  c.strokeStyle='rgba(255,226,181,.12)';c.lineWidth=2;
+  c.beginPath();c.moveTo(x,218);c.lineTo(x,H);c.stroke();
+ }
+ // Hardwood grain, polished strips, court border, painted lane and markings.
+ for(let y=238;y<H;y+=11){c.strokeStyle=(y%22===0)?'rgba(255,240,210,.075)':'rgba(80,39,20,.045)';c.lineWidth=1;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ c.strokeStyle='#fff0d5';c.lineWidth=5;c.strokeRect(14,230,W-28,H-244);
+ c.fillStyle='rgba(43,91,142,.30)';c.fillRect(875,FLOOR-190,220,190);
+ c.strokeStyle='#fff0d8';c.lineWidth=4;c.strokeRect(875,FLOOR-190,220,190);
+ c.beginPath();c.arc(875,FLOOR-95,95,-Math.PI/2,Math.PI/2);c.stroke();
+ c.beginPath();c.arc(1035,FLOOR,365,Math.PI,Math.PI*1.5);c.stroke();
+ c.beginPath();c.moveTo(670,FLOOR);c.lineTo(670,FLOOR-70);c.moveTo(1200,FLOOR);c.lineTo(1200,FLOOR-70);c.stroke();
+ c.strokeStyle='rgba(255,244,221,.55)';c.lineWidth=5;c.beginPath();c.arc(510,FLOOR,62,0,Math.PI*2);c.stroke();
+ c.fillStyle='rgba(255,245,225,.65)';c.font='900 18px Arial Black,Arial';c.textAlign='center';c.fillText('C',510,FLOOR+7);
+ // Court perspective shine and painted markings.
+ c.fillStyle='#fff';c.globalAlpha=.055;c.beginPath();c.moveTo(0,225);c.lineTo(420,225);c.lineTo(780,FLOOR);c.lineTo(0,FLOOR);c.closePath();c.fill();c.globalAlpha=1;
+ c.strokeStyle='#fff0d8';c.lineWidth=4;
+ c.beginPath();c.moveTo(0,FLOOR);c.lineTo(W,FLOOR);c.stroke();
+ c.beginPath();c.arc(600,FLOOR,125,Math.PI,Math.PI*2);c.stroke();
+ c.strokeRect(875,FLOOR-190,220,190);
+ c.beginPath();c.arc(1095,FLOOR,190,Math.PI,Math.PI*1.5);c.stroke();
+ // Backboard, support, rim and net.
+ c.fillStyle='#3b4968';c.fillRect(1095,HOOP.y-80,18,190);
+ c.strokeStyle='#f6f8ff';c.lineWidth=8;c.strokeRect(1068,HOOP.y-70,65,105);
+ c.fillStyle='#ff8b48';c.fillRect(1083,HOOP.y-18,35,5);
+ c.strokeStyle='#ff7045';c.lineWidth=9;c.beginPath();c.ellipse(1063,HOOP.y,35,9,0,0,Math.PI*2);c.stroke();
+ c.strokeStyle='#fff0d8';c.lineWidth=2;
+ for(let i=0;i<7;i++){c.beginPath();c.moveTo(1033+i*10,HOOP.y+4);c.lineTo(1045+i*6,HOOP.y+54);c.stroke()}
+ c.beginPath();c.moveTo(1035,HOOP.y+4);c.lineTo(1050,HOOP.y+56);c.lineTo(1076,HOOP.y+56);c.lineTo(1091,HOOP.y+4);c.stroke();
+ c.fillStyle='#fff';c.font='1000 18px Arial Black,Arial';c.textAlign='left';c.fillText('COURTSIDE ARENA',38,255);
+ c.fillStyle='#fff9';c.font='bold 11px Arial';c.fillText('HOME OF THE HIGHLIGHT',40,274);
+}
+function drawPerson(p){
+ const moving=Math.abs(p.vx)>18;
+ const bob=p.jump?Math.sin((1-p.jump)*Math.PI)*62:(moving?Math.sin(performance.now()/75)*4:0);
+ const x=p.x,y=p.y-bob-p.jump*28,jersey=teamColor(p.team);
+ c.save();c.translate(x,y);c.scale(p.dir,1);
+ // Ground shadow and comic-style motion streaks.
+ c.fillStyle='#080d1b66';c.beginPath();c.ellipse(0,4,34,10,0,0,Math.PI*2);c.fill();
+ if(moving){c.strokeStyle=jersey;c.globalAlpha=.45;c.lineWidth=4;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-30-i*8,-70+i*13);c.lineTo(-52-i*8,-70+i*13);c.stroke()}c.globalAlpha=1}
+ // Legs, socks and high-top sneakers.
+ c.lineCap='round';c.strokeStyle='#20283b';c.lineWidth=14;
+ c.beginPath();c.moveTo(-9,-42);c.lineTo(-13,-13);c.moveTo(9,-42);c.lineTo(14,-13);c.stroke();
+ c.strokeStyle='#f4f6fa';c.lineWidth=7;c.beginPath();c.moveTo(-13,-13);c.lineTo(-25,-5);c.moveTo(14,-13);c.lineTo(27,-5);c.stroke();
+ c.fillStyle='#ffb65e';c.fillRect(-31,-8,18,7);c.fillRect(19,-8,18,7);
+ // Jersey body with outline, shoulder panels and number.
+ c.shadowColor=jersey;c.shadowBlur=16;c.fillStyle='#11182a';c.beginPath();c.moveTo(-25,-96);c.lineTo(24,-96);c.lineTo(30,-43);c.lineTo(-30,-43);c.closePath();c.fill();
+ c.shadowBlur=0;c.fillStyle=jersey;c.beginPath();c.moveTo(-21,-93);c.lineTo(20,-93);c.lineTo(24,-47);c.lineTo(-24,-47);c.closePath();c.fill();
+ c.fillStyle='#fff8';c.fillRect(-20,-89,5,39);c.fillRect(15,-89,5,39);
+ c.fillStyle='#fff';c.font='900 18px Arial Black,Arial';c.textAlign='center';c.fillText(p.id==='p'?'3':'7',0,-61);
+ // Arms and hands.
+ c.strokeStyle='#d99d77';c.lineWidth=10;c.lineCap='round';
+ c.beginPath();c.moveTo(-22,-84);c.lineTo(-34,-60);c.lineTo(-27,-43);c.moveTo(22,-84);c.lineTo(34,-66);c.lineTo(30,-48);c.stroke();
+ c.fillStyle='#d99d77';c.beginPath();c.arc(-27,-42,6,0,Math.PI*2);c.arc(30,-47,6,0,Math.PI*2);c.fill();
+ // Head, hair and headband.
+ c.fillStyle='#d99d77';c.beginPath();c.arc(0,-112,18,0,Math.PI*2);c.fill();
+ c.fillStyle='#201c29';c.beginPath();c.arc(0,-119,18,Math.PI,Math.PI*2);c.fill();
+ c.fillStyle='#fff';c.fillRect(-16,-105,32,4);
+ c.fillStyle='#182039';c.fillRect(-8,-113,4,3);c.fillRect(5,-113,4,3);
+ c.fillStyle='#fff';c.font='bold 11px Arial';c.fillText(p.id==='p'?'YOU':p.name.split(' ').slice(-1)[0].slice(0,9),0,-137);
+ c.restore();
+}
+function drawBall(x,y,r=14){c.save();c.translate(x,y);c.rotate(performance.now()/280);c.shadowColor='#ff9b37';c.shadowBlur=17;c.fillStyle='#f47b25';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.strokeStyle='#512713';c.lineWidth=2;c.stroke();c.beginPath();c.arc(-4,-5,3,0,Math.PI*2);c.fillStyle='#ffb15e';c.fill();c.beginPath();c.moveTo(-r,0);c.quadraticCurveTo(0,7,r,0);c.moveTo(0,-r);c.quadraticCurveTo(-7,0,0,r);c.moveTo(-10,-10);c.quadraticCurveTo(0,-2,10,10);c.stroke();c.restore()}
+function draw(){
+ court();drawPerson(player);if(mode!=='practice')drawPerson(opponent);
+ let bx=ball.x,by=ball.y;if(ball.owner==='p'){bx=player.x+player.dir*29;by=player.y-35+Math.abs(Math.sin(performance.now()/95))*17}else if(ball.owner==='cpu'){bx=opponent.x+opponent.dir*29;by=opponent.y-35+Math.abs(Math.sin(performance.now()/95))*17}
+ drawBall(bx,by);
+ c.fillStyle='#fff';c.font='bold 24px Arial';c.textAlign='center';c.fillText(notice,W/2,100);
+ c.font='12px Arial';c.fillStyle='#fff9';c.fillText(mode==='practice'?'PRACTICE COURT':mode==='career'?'MY CAREER':'BLACKTOP',W/2,125);
+ $('leftScore').textContent=scoreL;$('rightScore').textContent=scoreR;$('clock').textContent=mode==='practice'?'∞':String(Math.ceil(clock));
+ $('stamina').style.width=player.stamina+'%';$('staminaText').textContent=Math.round(player.stamina)+'%';$('shotMeter').style.width=(charge*100)+'%';$('shotText').textContent=charge>0?'RELEASE':'READY';updateCareer();
+}
+function shoot(p){if(ball.owner!==p.id)return;let power=clamp(charge,.12,1),distance=Math.abs(HOOP.x-p.x),defender=p.id==='p'?opponent:player,contested=defender&&Math.abs(defender.x-p.x)<125,accuracy=clamp(.9-Math.max(0,distance-200)/1000+power*.08-(contested?.18:0),.18,.97);
+ let layup=distance<175,startX=p.x+20,startY=p.y-75,targetX=HOOP.x,targetY=HOOP.y+5,frames=clamp(Math.abs(targetX-startX)/7.8,32,90),gravity=.42;
+ let direction=Math.sign(targetX-startX)||1;ball.owner=null;ball.flight={x:startX,y:startY,vx:(targetX-startX)/frames,vy:(targetY-startY-.5*gravity*frames*frames)/frames,power,accuracy,shooter:p.id,steps:0};ball.flight.gravity=gravity;charge=0;notice=layup?'LAYUP!':'SHOT UP';if(p.id==='p')practiceShots++}
+function physics(dt){
+ // Player movement is integrated directly from the live input state every frame.
+ // This avoids relying on stale velocity values and makes keyboard + pointer controls responsive.
+ if(player.jump>0)player.jump=Math.max(0,player.jump-dt*1.35);
+ const move=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+ const sprint=!!(keys.shift&&player.stamina>0);
+ const playerSpeed=sprint?470:360;
+ player.x=clamp(player.x+move*playerSpeed*dt,50,980);
+ player.vx=move*playerSpeed;
+ if(move)player.dir=move;
+ if(sprint&&move)player.stamina=Math.max(0,player.stamina-25*dt);
+ else player.stamina=Math.min(100,player.stamina+22*dt);
+ if((keys.w||keys.arrowup)&&player.jump===0)player.jump=1;
+ if(keys.q&&player.stamina>8){player.dir*=-1;player.stamina-=8;keys.q=false}
+ if(mode!=='practice'){
+  if(opponent.jump>0)opponent.jump=Math.max(0,opponent.jump-dt*1.35);
+  let target=player.x-100;if(ball.owner==='cpu')target=player.x-75;
+  let dir=Math.sign(target-opponent.x);
+  if(Math.abs(target-opponent.x)>35)opponent.vx+=dir*(opponent.stamina>10?430:300)*dt;
+  else opponent.vx=0;
+  opponent.x=clamp(opponent.x+opponent.vx*dt,50,1120);
+  opponent.vx*=Math.pow(.04,dt);opponent.dir=dir||-1;
+  if(opponent.stamina>0)opponent.stamina-=10*dt;
+  if(ball.owner==='cpu'&&Math.abs(opponent.x-HOOP.x)>160&&Math.random()<dt*.7)opponent.jump=1;
+ }
+ if(mode!=='practice'&&(ball.owner==='none'||ball.owner===null)&&!ball.flight){if(Math.abs(player.x-ball.x)<42)ball.owner='p';else if(Math.abs(opponent.x-ball.x)<42)ball.owner='cpu'}
+ if(ball.flight){let f=ball.flight;f.steps+=dt;f.x+=f.vx*dt*60;f.y+=f.vy*dt*60;f.vy+=(f.gravity||.42)*dt*60;ball.x=f.x;ball.y=f.y;
+  if(ball.x>=HOOP.x-9&&ball.x<=HOOP.x+14&&ball.y>HOOP.y-30&&ball.y<HOOP.y+40&&f.vy>0){let made=Math.random()<f.accuracy;if(made){if(f.shooter==='p'){scoreL+=Math.abs(player.x-HOOP.x)>410?3:2;madeShots++;notice='BUCKET!'}else{scoreR+=Math.abs(opponent.x-HOOP.x)>410?3:2;notice='CPU SCORES'} }else notice='MISS';ball.flight=false;ball.owner='none';ball.x=made?1065:1010;ball.y=FLOOR-25;setTimeout(()=>{if(running){ball.owner='p';ball.x=player.x+25;ball.y=FLOOR-25}},650)}
+  else if(f.y>FLOOR-12||f.steps>2){ball.flight=false;ball.owner='none';ball.y=FLOOR-20;notice='REBOUND';setTimeout(()=>{if(running){ball.owner='p';ball.x=player.x+25}},500)}
+ }
+ if(mode!=='practice'&&ball.owner==='cpu'&&!ball.flight&&Math.abs(opponent.x-HOOP.x)<215&&Math.random()<dt*.9){charge=.7;let old=player.x;opponent.x=clamp(opponent.x+40,40,1100);let pow=charge;ball.owner='cpu';let save=player;player=opponent;charge=pow;shoot(opponent);player=save}
+ if(mode!=='practice'&&ball.owner==='p'&&keys.f&&Math.abs(player.x-opponent.x)<75&&opponent.stealCd<=0){if(ball.owner==='p'&&Math.random()<.035){ball.owner='cpu';opponent.stealCd=1;notice='STOLEN!'}}
+ if(mode!=='practice'&&ball.owner==='cpu'&&keys.f&&Math.abs(player.x-opponent.x)<90){opponent.hasBall=false;if(Math.random()<.08){ball.owner='p';notice='STEAL!'}}
+ if(mode!=='practice'&&ball.owner==='p'&&player.x>850&&keys.shift&&Math.abs(player.x-HOOP.x)<175){charge=1;shoot(player)}
+ if(mode!=='practice'){clock-=dt;if(scoreL>=11||scoreR>=11||clock<=0){running=false;gameOver=true;notice=scoreL>scoreR?'YOU WIN!':'FINAL';if(mode==='career')awardCareer(scoreL);status(scoreL>scoreR?'WIN! Career progress updated.':'Game finished. Keep improving!')}}
+}
+function loop(now){if(!running)return;let dt=Math.min(.035,(now-last)/1000||.016);last=now;
+ let down=!!(keys.space||keys.j);if(down&&ball.owner==='p')charge=clamp(charge+dt*1.15,0,1);if(!down&&wasJ&&ball.owner==='p')shoot(player);wasJ=down;
+ physics(dt);draw();requestAnimationFrame(loop)}
+ const gameKeys=new Set(['a','d','w','q','f','shift','arrowleft','arrowright','arrowup','arrowdown',' ']);
+ function normalizeGameKey(e){
+  if(e.code==='Space')return 'space';if(e.code==='ShiftLeft'||e.code==='ShiftRight')return 'shift';
+  if(e.code==='KeyA')return 'a';if(e.code==='KeyD')return 'd';if(e.code==='KeyW')return 'w';
+  if(e.code==='KeyQ')return 'q';if(e.code==='KeyF')return 'f';return (e.key||'').toLowerCase();
+ }
+ function isTypingTarget(target){return !!(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))}
+ function pressKey(e,down){
+  if(isTypingTarget(e.target))return;
+  const key=normalizeGameKey(e);
+  if(['a','d','w','q','f','shift','arrowleft','arrowright','arrowup','arrowdown','space'].includes(key)){
+   if(e.cancelable)e.preventDefault();
+   keys[key]=down;
+  }
+ }
+ window.addEventListener('keydown',e=>pressKey(e,true),{passive:false});
+ window.addEventListener('keyup',e=>pressKey(e,false),{passive:false});
+ document.addEventListener('keydown',e=>pressKey(e,true),{passive:false});
+ document.addEventListener('keyup',e=>pressKey(e,false),{passive:false});
+ window.addEventListener('blur',()=>{keys={};wasJ=false;});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};wasJ=false;}});
+ cv.addEventListener('pointerdown',()=>cv.focus());
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ document.querySelectorAll('[data-hold]').forEach(btn=>{
+  const key=btn.dataset.hold;
+  const on=ev=>{ev.preventDefault();keys[key]=true;btn.classList.add('pressed');try{btn.setPointerCapture(ev.pointerId)}catch(e){}};
+  const off=ev=>{ev.preventDefault();keys[key]=false;btn.classList.remove('pressed')};
+  btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);
+  btn.addEventListener('pointercancel',off);btn.addEventListener('lostpointercapture',off);
+  btn.addEventListener('pointerleave',off);
+ });
+ document.querySelectorAll('[data-tap]').forEach(btn=>btn.addEventListener('pointerdown',e=>{
+  e.preventDefault();const key=btn.dataset.tap;keys[key]=true;btn.classList.add('pressed');
+  setTimeout(()=>{keys[key]=false;btn.classList.remove('pressed')},100);
+ }));
+ // Community features: local browser storage (not a shared online server).
+ const STORE='courtside-community-v1';
+ let community=(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{posts:[]}}catch(e){return{posts:[]}}})();
+ function saveCommunity(){try{localStorage.setItem(STORE,JSON.stringify(community))}catch(e){}}
+ function safeText(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+ function renderPosts(){
+  let feed=$('postFeed');feed.innerHTML='';$('postCount').textContent=community.posts.length+' POSTS';
+  if(!community.posts.length){feed.innerHTML='<div class="small">No posts yet — be the first to post.</div>';return}
+  community.posts.slice().reverse().forEach(post=>{
+   let article=document.createElement('article');article.className='post';
+   let comments=(post.comments||[]).map(x=>'<div class="chatline"><b>'+safeText(x.name)+':</b> '+safeText(x.text)+'</div>').join('');
+   article.innerHTML='<div class="posthead"><b>'+safeText(post.author||'Hooper')+'</b><span>'+new Date(post.time).toLocaleString()+'</span></div><div class="postbody">'+safeText(post.text)+'</div><div class="postactions"><button data-vote="up" data-id="'+post.id+'" class="'+(post.vote===1?'voted':'')+'">▲ '+post.up+'</button><button data-vote="down" data-id="'+post.id+'" class="'+(post.vote===-1?'voted':'')+'">▼ '+post.down+'</button><span class="small">'+(post.up-post.down)+' score</span></div><div class="commentlist">'+(comments||'No comments yet.')+'</div><div class="row" style="margin-top:9px"><input data-comment="'+post.id+'" placeholder="Add a comment..." maxlength="160"><button data-comment-send="'+post.id+'">REPLY</button></div>';
+   feed.appendChild(article);
+  });
+  feed.querySelectorAll('[data-vote]').forEach(btn=>btn.onclick=()=>{let p=community.posts.find(x=>x.id===btn.dataset.id);if(!p)return;let val=btn.dataset.vote==='up'?1:-1;if(p.vote===val){p.vote=0;if(val===1)p.up--;else p.down--}else{if(p.vote===1)p.up--;if(p.vote===-1)p.down--;p.vote=val;if(val===1)p.up++;else p.down++}saveCommunity();renderPosts()});
+  feed.querySelectorAll('[data-comment-send]').forEach(btn=>btn.onclick=()=>{let id=btn.dataset.commentSend,inp=feed.querySelector('[data-comment="'+id+'"]'),v=inp.value.trim(),p=community.posts.find(x=>x.id===id);if(!v||!p)return;p.comments=p.comments||[];p.comments.push({name:$('postAuthor').value.trim()||'Hooper',text:v});inp.value='';saveCommunity();renderPosts()});
+  feed.querySelectorAll('[data-comment]').forEach(inp=>inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.parentElement.querySelector('button').click()}));
+ }
+ $('publishPost').onclick=()=>{let inp=$('postDraft'),v=inp.value.trim(),author=$('postAuthor').value.trim()||'Hooper';if(!v)return;community.posts.push({id:String(Date.now())+Math.random().toString(16).slice(2),author,text:v,time:Date.now(),up:0,down:0,vote:0,comments:[]});inp.value='';saveCommunity();renderPosts()};
+ function openCommunity(){running=false;document.body.classList.remove('inGame');document.body.classList.add('communityOpen');$('communityPage').classList.remove('hide');renderPosts()}
+ function closeCommunity(){document.body.classList.remove('communityOpen');$('communityPage').classList.add('hide')}
+ $('communityNav').onclick=openCommunity;$('communityBack').onclick=closeCommunity;
+function sendGameChat(){let inp=$('gameChatInput'),v=inp.value.trim();if(!v)return;let box=$('gameChatLog'),d=document.createElement('div');d.className='chatline';d.innerHTML='<b>You:</b> '+safeText(v);box.appendChild(d);box.scrollTop=box.scrollHeight;inp.value=''}
+$('gameChatSend').onclick=sendGameChat;$('gameChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendGameChat()});
+$('toggleGameChat').onclick=()=>$('gameChat').classList.toggle('hide');
+$('leaveGame').onclick=()=>{running=false;document.body.classList.remove('inGame','communityOpen');$('communityPage').classList.add('hide');$('gameChat').classList.add('hide');status('Back in the main menu. Choose another mode when ready.');draw()};
+renderPosts();
+updateCareer();draw();
+})();
+</script>
+</body></html>
